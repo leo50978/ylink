@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YLinx Consulting - Cyber Café Virtuel</title>
+    <meta name="description" content="Cyber café 100% en ligne offrant des services numériques professionnels">
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb',
+                        dark: '#1e293b',
+                        light: '#f8fafc'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Montserrat', 'sans-serif']
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'scale-up': 'scaleUp 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        scaleUp: {
+                            '0%': { transform: 'scale(0.95)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    
+    <style>
+        /* Styles CSS personnalisés */
+        .clip-circle {
+            clip-path: circle(50% at 50% 50%);
+        }
+        
+        .clip-polygon {
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+        
+        .clip-hero {
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+        
+        @media (max-width: 768px) {
+            .clip-hero {
+                clip-path: polygon(0 0, 100% 0, 100% 95%, 0 100%);
+            }
+        }
+        
+        /* Fallback pour les navigateurs ne supportant pas clip-path */
+        @supports not (clip-path: circle(50%)) {
+            .clip-circle {
+                border-radius: 50%;
+            }
+            .clip-polygon, .clip-hero {
+                border-radius: 0;
+            }
+        }
+        
+        /* Animation des sections au scroll */
+        .section-animate {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            will-change: opacity, transform;
+        }
+        
+        .section-animate.animate {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Menu burger animation */
+        .menu-btn {
+            transition: all 0.3s ease;
+        }
+        
+        .menu-btn.open .top-bar {
+            transform: translateY(8px) rotate(45deg);
+        }
+        
+        .menu-btn.open .middle-bar {
+            opacity: 0;
+        }
+        
+        .menu-btn.open .bottom-bar {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+    </style>
+</head>
+<body class="font-sans text-dark bg-light antialiased">
+    <!-- Header -->
+    <header class="fixed w-full bg-white shadow-md z-50">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center">
+                <a href="#home">
+                <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold mr-2">YL</div>
+                </a>
+            </div>
+            
+            <!-- Menu Desktop -->
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="text-dark hover:text-primary transition">Accueil</a>
+                <a href="#about" class="text-dark hover:text-primary transition">À propos</a>
+                <a href="#services" class="text-dark hover:text-primary transition">Services</a>
+                <a href="#FAQ" class="text-dark hover:text-primary transition">FAQ</a>
+                <a href="#testimonials" class="text-dark hover:text-primary transition">Témoignages</a>
+                <a href="#contact" class="text-dark hover:text-primary transition">Contact</a>
+            </nav>
+            
+            <!-- Bouton CTA Desktop -->
+            <button class="hidden md:block bg-primary hover:bg-blue-700 text-white px-6 py-2 rounded-full font-medium transition transform hover:scale-105">
+                <a href="#contact">
+                Commander un service
+                </a>
+            </button>
+            
+            <!-- Menu Burger Mobile -->
+            <button id="menu-btn" class="md:hidden menu-btn flex flex-col justify-center items-center w-8 h-8 cursor-pointer">
+                <span class="top-bar block w-8 h-0.5 bg-dark mb-1.5 transition-all"></span>
+                <span class="middle-bar block w-8 h-0.5 bg-dark mb-1.5 transition-all"></span>
+                <span class="bottom-bar block w-8 h-0.5 bg-dark transition-all"></span>
+            </button>
+        </div>
+        
+        <!-- Menu Mobile -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white w-full absolute left-0 top-full shadow-lg">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+                <a href="#home" class="text-dark hover:text-primary transition py-2">Accueil</a>
+                <a href="#about" class="text-dark hover:text-primary transition py-2">À propos</a>
+                <a href="#services" class="text-dark hover:text-primary transition py-2">Services</a>
+                <a href="#FAQ" class="text-dark hover:text-primary transition py-2">FAQ</a>
+                <a href="#testimonials" class="text-dark hover:text-primary transition py-2">Témoignages</a>
+                <a href="#contact" class="text-dark hover:text-primary transition py-2">Contact</a>
+                <button class="bg-primary hover:bg-blue-700 text-white px-6 py-2 rounded-full font-medium transition w-full">
+                    <a href="#contact">
+                    Commander un service
+                    </a>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Chat Icon -->
+    <div class="fixed bottom-6 right-6 w-14 h-14 bg-primary rounded-full flex items-center justify-center text-white shadow-lg cursor-pointer hover:bg-blue-700 transition z-40">
+        <i class="fas fa-comment-dots text-2xl"></i>
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Section Hero -->
+        <section id="home" class="pt-24 pb-20 md:pt-32 md:pb-28 bg-gradient-to-r from-blue-50 to-indigo-50 clip-hero section-animate">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 mb-10 md:mb-0">
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-tight mb-6">
+                            Notre espace, notre réseau, notre professionnalisme.
+                        </h1>
+                        <p class="text-lg text-gray-600 mb-8">
+                            Un cyber café 100% en ligne pour répondre à tous vos besoins numériques avec rapidité et efficacité.
+                        </p>
+                        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                            <button class="bg-primary hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium transition transform hover:scale-105 shadow-lg">
+                                <a href="#contact">
+                                Commander un service
+                                </a>
+                            </button>
+                            <button class="border-2 border-primary text-primary hover:bg-primary hover:text-white px-8 py-3 rounded-full font-medium transition transform hover:scale-105">
+                                <a href="#services">
+                                Découvrir nos services
+                                </a>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 flex justify-center">
+                        <div class="relative w-full max-w-md">
+                            <div class="absolute -top-6 -left-6 w-32 h-32 bg-blue-200 rounded-full opacity-50"></div>
+                            <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-indigo-200 rounded-full opacity-50"></div>
+                            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+                                 alt="Services numériques professionnels" 
+                                 class="relative rounded-xl shadow-2xl w-full h-auto object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Qui sommes-nous ? -->
+        <section id="about" class="py-16 bg-white section-animate">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 mb-10 md:mb-0 md:pr-10">
+                        <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80" 
+                             alt="Équipe YLinx Consulting" 
+                             class="rounded-xl shadow-lg w-full h-auto object-cover">
+                    </div>
+                    <div class="md:w-1/2">
+                        <h2 class="text-3xl md:text-4xl font-display font-bold mb-6">Un cyber café 100% en ligne</h2>
+                        <p class="text-gray-600 mb-6">
+                            YLinx Consulting révolutionne le concept de cyber café en le rendant accessible partout et à tout moment. Notre plateforme en ligne offre tous les services d'un cyber café traditionnel, sans les contraintes de déplacement.
+                        </p>
+                        <p class="text-gray-600 mb-8">
+                            Fondé en 2023 par LinxDerchley Charles ISRAEL, notre cabinet s'engage à fournir des services numériques de qualité avec un professionnalisme sans faille. Nous combinons expertise technique et approche client pour des résultats optimaux.
+                        </p>
+                        <button class="bg-primary hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium transition transform hover:scale-105">
+                            En savoir plus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Nos Services -->
+        <section id="services" class="py-16 bg-gray-50 section-animate">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-display font-bold mb-4">Ce que nous proposons</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Découvrez notre gamme complète de services numériques conçus pour répondre à tous vos besoins professionnels et personnels.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Service 1 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary mb-6">
+                            <i class="fas fa-file-word text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Traitement de texte</h3>
+                        <p class="text-gray-600 mb-4">
+                            Rédaction, mise en forme et correction de tous vos documents texte avec un rendu professionnel.
+                        </p>
+                        <button class="text-primary font-medium hover:text-blue-700 transition">En savoir plus →</button>
+                    </div>
+                    
+                    <!-- Service 2 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary mb-6">
+                            <i class="fas fa-file-pdf text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Fusion de PDF</h3>
+                        <p class="text-gray-600 mb-4">
+                            Combinaison de plusieurs fichiers PDF en un seul document organisé selon vos besoins.
+                        </p>
+                        <button class="text-primary font-medium hover:text-blue-700 transition">En savoir plus →</button>
+                    </div>
+                    
+                    <!-- Service 3 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary mb-6">
+                            <i class="fas fa-id-card text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Création de CV</h3>
+                        <p class="text-gray-600 mb-4">
+                            Conception de CV modernes et percutants qui mettent en valeur vos compétences et expériences.
+                        </p>
+                        <button class="text-primary font-medium hover:text-blue-700 transition">En savoir plus →</button>
+                    </div>
+                    
+                    <!-- Service 4 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary mb-6">
+                            <i class="fas fa-bullhorn text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Création de flyers</h3>
+                        <p class="text-gray-600 mb-4">
+                            Design de flyers attractifs pour promouvoir vos événements, produits ou services.
+                        </p>
+                        <button class="text-primary font-medium hover:text-blue-700 transition">En savoir plus →</button>
+                    </div>
+                    
+                    <!-- Service 5 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary mb-6">
+                            <i class="fas fa-palette text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Création de logos</h3>
+                        <p class="text-gray-600 mb-4">
+                            Conception d'identités visuelles uniques qui représentent parfaitement votre marque.
+                        </p>
+                        <button class="text-primary font-medium hover:text-blue-700 transition">En savoir plus →</button>
+                    </div>
+                    
+                    <!-- Service 6 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md hover:shadow-lg transition transform hover:-translate-y-2">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center text-primary mb-6">
+                            <i class="fas fa-signature text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Signatures électroniques</h3>
+                        <p class="text-gray-600 mb-4">
+                            Mise en place de signatures électroniques sécurisées pour vos documents officiels.
+                        </p>
+                        <button class="text-primary font-medium hover:text-blue-700 transition">En savoir plus →</button>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-12">
+                    <button class="bg-primary hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium transition transform hover:scale-105 shadow-lg">
+                        Voir tous les services
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Pourquoi nous choisir ? -->
+        <section class="py-16 bg-white section-animate">
+            <section id="FAQ" class="py-16 bg-white"></section>
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-display font-bold mb-4">Pourquoi nous choisir ?</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Trois bonnes raisons de faire confiance à YLinx Consulting pour tous vos besoins numériques.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Raison 1 -->
+                    <div class="text-center p-6 rounded-xl hover:bg-gray-50 transition">
+                        <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-primary mx-auto mb-6">
+                            <i class="fas fa-bolt text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Rapide et efficace</h3>
+                        <p class="text-gray-600">
+                            Traitement de vos demandes en moins de 24h avec un résultat professionnel et soigné.
+                        </p>
+                    </div>
+                    
+                    <!-- Raison 2 -->
+                    <div class="text-center p-6 rounded-xl hover:bg-gray-50 transition">
+                        <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-primary mx-auto mb-6">
+                            <i class="fas fa-globe text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Accessible partout</h3>
+                        <p class="text-gray-600">
+                            Accédez à nos services depuis n'importe où, sans contrainte géographique ou horaire.
+                        </p>
+                    </div>
+                    
+                    <!-- Raison 3 -->
+                    <div class="text-center p-6 rounded-xl hover:bg-gray-50 transition">
+                        <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center text-primary mx-auto mb-6">
+                            <i class="fas fa-lock text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">Paiement sécurisé</h3>
+                        <p class="text-gray-600">
+                            Transactions 100% sécurisées via MonCash ou NatCash avec confirmation instantanée.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Témoignages -->
+        <section id="testimonials" class="py-16 bg-gray-50 section-animate">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl md:text-4xl font-display font-bold mb-4">Nos clients témoignent</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        Découvrez ce que nos clients pensent de nos services et de notre professionnalisme.
+                    </p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- Témoignage 1 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md">
+                        <div class="flex items-center mb-6">
+                            <div class="w-16 h-16 rounded-full overflow-hidden mr-4">
+                                <img src="https://randomuser.me/api/portraits/women/43.jpg" alt="Marie D." class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Marie D.</h4>
+                                <p class="text-gray-500 text-sm">Étudiante</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 italic">
+                            "J'ai eu besoin d'un CV professionnel rapidement pour postuler à un stage. YLinx a fait un travail exceptionnel en moins de 24h. Mon CV a retenu l'attention du recruteur et j'ai obtenu le stage !"
+                        </p>
+                        <div class="mt-4 text-yellow-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Témoignage 2 -->
+                    <div class="bg-white p-8 rounded-xl shadow-md">
+                        <div class="flex items-center mb-6">
+                            <div class="w-16 h-16 rounded-full overflow-hidden mr-4">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Jean P." class="w-full h-full object-cover">
+                            </div>
+                            <div>
+                                <h4 class="font-bold">Jean P.</h4>
+                                <p class="text-gray-500 text-sm">Entrepreneur</p>
+                            </div>
+                        </div>
+                        <p class="text-gray-600 italic">
+                            "En tant que petit entrepreneur, je n'ai pas les moyens d'engager un designer à temps plein. YLinx me fournit des logos et flyers de qualité professionnelle à des prix très abordables. Un service indispensable !"
+                        </p>
+                        <div class="mt-4 text-yellow-400">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-12">
+                    <button class="hidden bg-primary hover:bg-blue-700 text-white px-8 py-3 rounded-full font-medium transition transform hover:scale-105">
+                        Voir plus d'avis
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section CTA Final -->
+        <section class="py-16 bg-primary text-white section-animate">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-3xl md:text-4xl font-display font-bold mb-6">Besoin d'un service numérique ?</h2>
+                <p class="text-xl mb-8 max-w-2xl mx-auto">
+                    Passez commande maintenant et bénéficiez d'un service rapide, professionnel et accessible où que vous soyez.
+                </p>
+                <button class="bg-white text-primary hover:bg-gray-100 px-10 py-4 rounded-full font-bold transition transform hover:scale-105 shadow-lg">
+                    <a href="#contact">
+                    Commander maintenant
+                    </a>
+                </button>
+            </div>
+        </section>
+    </main>
+
+   <!-- Contact Section -->
+    <section id="contact" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl md:text-4xl font-bold text-center mb-12">Contactez-nous</h2>
+            
+            <div class="flex flex-col lg:flex-row gap-12">
+                <div class="lg:w-1/2">
+                    <form id="contact-form" class="space-y-6">
+                        <div>
+                            <label for="name" class="block text-gray-700 font-medium mb-2">Nom complet</label>
+                            <input type="text" id="name" name="name" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label for="email" class="block text-gray-700 font-medium mb-2">Email</label>
+                            <input type="email" id="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        </div>
+                        
+                      
+                        
+                        <div>
+                            <label for="message" class="block text-gray-700 font-medium mb-2">Message</label>
+                            <textarea id="message" name="message" rows="5" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-6 rounded-lg transition">
+                            Envoyer le message
+                        </button>
+                    </form>
+                </div>  
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Colonne 1 -->
+                <div>
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-primary rounded-full flex items-center justify-center text-white font-bold mr-2">YL</div>
+                        <span class="font-display font-bold text-xl"></span>
+                    </div>
+                    <p class="text-gray-300 mb-4">
+                        Cyber café virtuel offrant des services numériques professionnels accessibles à tous.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="text-gray-300 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+                
+                <!-- Colonne 2 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Services</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Traitement de texte</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Fusion de PDF</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Création de CV</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Création de flyers</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Colonne 3 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Liens utiles</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Conditions d'utilisation</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Politique de confidentialité</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">Mentions légales</a></li>
+                        <li><a href="#" class="text-gray-300 hover:text-white transition">FAQ</a></li>
+                    </ul>
+                </div>
+                
+                <!-- Colonne 4 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Contact</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-start">
+                            <i class="fas fa-envelope mt-1 mr-2 text-gray-300"></i>
+                            <a href="mailto:linxderchleycharles@gmail.com" class="text-gray-300 hover:text-white transition">linxderchleycharles@gmail.com</a>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-clock mt-1 mr-2 text-gray-300"></i>
+                            <span class="text-gray-300">Lundi - Samedi, 9h - 18h</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-info-circle mt-1 mr-2 text-gray-300"></i>
+                            <span class="text-gray-300">Réponse sous 24h maximum</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-10 pt-6 text-center text-gray-400">
+                <p>Copyright © 2025 YLinx Consulting. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts JavaScript -->
+    <script>
+        // Menu mobile
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuBtn.addEventListener('click', () => {
+            menuBtn.classList.toggle('open');
+            mobileMenu.classList.toggle('hidden');
+            mobileMenu.classList.toggle('flex');
+        });
+        
+        // Animation au scroll
+        const animateOnScroll = () => {
+            const sections = document.querySelectorAll('.section-animate');
+            
+            sections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (sectionTop < windowHeight - 100) {
+                    section.classList.add('animate');
+                }
+            });
+        };
+        
+        // Initialisation des animations
+        window.addEventListener('load', animateOnScroll);
+        window.addEventListener('scroll', animateOnScroll);
+        
+        // Animation avec Anime.js
+        document.addEventListener('DOMContentLoaded', () => {
+            // Animation du hero
+            anime({
+                targets: '.clip-hero img',
+                translateY: [-50, 0],
+                opacity: [0, 1],
+                duration: 1000,
+                easing: 'easeOutExpo'
+            });
+            
+            // Animation des cartes services
+            anime({
+                targets: '#services .grid > div',
+                translateY: [50, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 800,
+                easing: 'easeOutExpo'
+            });
+            
+            // Animation des témoignages
+            anime({
+                targets: '#testimonials .grid > div',
+                scale: [0.9, 1],
+                opacity: [0, 1],
+                delay: anime.stagger(200),
+                duration: 800,
+                easing: 'easeOutExpo'
+            });
+        });
+    </script>
+</body>
+</html>
